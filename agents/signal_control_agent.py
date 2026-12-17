@@ -1,27 +1,20 @@
 
 class TrafficSignalControlAgent:
-
     def __init__(self, environment):
         self.environment = environment
 
     def calculate_green_time(self, congestion):
-
         if congestion == "Low":
             return 10
-
         elif congestion == "Medium":
             return 20
-
         else:
             return 30
 
     def control_signals(self, analysis_results):
-
         signal_decisions = {}
 
         for intersection, roads in analysis_results.items():
-
-            # Select the road with the highest priority
             selected_road = max(
                 roads,
                 key=lambda road: roads[road]["priority"]
@@ -29,7 +22,6 @@ class TrafficSignalControlAgent:
 
             selected_data = roads[selected_road]
 
-            # Check whether there is traffic
             if selected_data["vehicles"] == 0:
                 signal_decisions[intersection] = {
                     "road": None,
@@ -38,7 +30,6 @@ class TrafficSignalControlAgent:
                 }
                 continue
 
-            # Calculate green signal duration
             green_time = self.calculate_green_time(
                 selected_data["congestion"]
             )
@@ -53,17 +44,15 @@ class TrafficSignalControlAgent:
         return signal_decisions
 
     def execute_signals(self, signal_decisions):
-
         print("\n========== TRAFFIC SIGNAL CONTROL ==========")
 
         for intersection, decision in signal_decisions.items():
-
             road = decision["road"]
 
             print(f"\n{intersection}")
 
             if road is None:
-                print("No traffic detected. No green signal required.")
+                print("No traffic detected.")
                 continue
 
             green_time = decision["green_time"]
@@ -73,15 +62,35 @@ class TrafficSignalControlAgent:
             print(f"Green Light: {green_time} seconds")
             print("Other Roads: RED")
 
-            # Simulate vehicles passing through
             vehicles_to_release = green_time // 2
 
-            released = self.environment.release_vehicles(
-                intersection,
-                road,
-                vehicles_to_release
+            connection = self.environment.connections.get(
+                (intersection, road)
             )
 
-            print(f"Vehicles Passed: {released}")
+            if connection:
+                destination_intersection, destination_road = connection
+
+                transferred = self.environment.transfer_vehicles(
+                    intersection,
+                    road,
+                    destination_intersection,
+                    destination_road,
+                    vehicles_to_release
+                )
+
+                print(
+                    f"Vehicles Transferred to "
+                    f"{destination_intersection} - "
+                    f"{destination_road}: {transferred}"
+                )
+            else:
+                released = self.environment.release_vehicles(
+                    intersection,
+                    road,
+                    vehicles_to_release
+                )
+
+                print(f"Vehicles Passed: {released}")
 
         print("\n=============================================")

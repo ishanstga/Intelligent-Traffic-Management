@@ -5,7 +5,7 @@ import random
 class TrafficEnvironment:
 
     def __init__(self):
-        # Two connected intersections
+
         self.intersections = {
             "Intersection A": {
                 "North": 0,
@@ -21,35 +21,23 @@ class TrafficEnvironment:
             }
         }
 
-        # Connection between two intersections
+        # Connected roads between intersections
         self.connections = {
-            "Intersection A": {
-                "East": "Intersection B - West"
-            },
-            "Intersection B": {
-                "West": "Intersection A - East"
-            }
+            ("Intersection A", "East"):
+                ("Intersection B", "West")
         }
 
     def generate_traffic(self):
-        """
-        Generate random vehicles on each road.
-        """
 
         for intersection, roads in self.intersections.items():
 
             for road in roads:
 
-                # Generate 0 to 5 new vehicles
                 new_vehicles = random.randint(0, 5)
 
                 roads[road] += new_vehicles
 
     def release_vehicles(self, intersection, road, count):
-        """
-        Remove vehicles when they pass through
-        a green traffic signal.
-        """
 
         current_count = self.intersections[intersection][road]
 
@@ -59,17 +47,32 @@ class TrafficEnvironment:
 
         return released
 
+    def transfer_vehicles(
+        self,
+        source_intersection,
+        source_road,
+        destination_intersection,
+        destination_road,
+        count
+    ):
+
+        # Remove vehicles from source road
+        transferred = self.release_vehicles(
+            source_intersection,
+            source_road,
+            count
+        )
+
+        # Add vehicles to destination road
+        self.intersections[destination_intersection][destination_road] += transferred
+
+        return transferred
+
     def get_traffic_data(self):
-        """
-        Return current traffic information.
-        """
 
         return self.intersections
 
     def display_traffic(self):
-        """
-        Display current vehicle counts.
-        """
 
         print("\n========== TRAFFIC CONDITIONS ==========")
 
