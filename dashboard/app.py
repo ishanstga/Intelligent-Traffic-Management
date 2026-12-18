@@ -134,6 +134,63 @@ else:
     analysis_results = st.session_state.analysis_results
     signal_decisions = st.session_state.signal_decisions
 
+
+    # Agent Activity Panel
+    st.subheader("Multi-Agent Activity")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.info("Monitoring Agent")
+        st.write("**Status:** Completed")
+        
+        total_intersections = len(traffic_data)
+        total_roads = sum(
+            len(roads) for roads in traffic_data.values()
+        )
+        total_vehicles = sum(
+            sum(roads.values()) for roads in traffic_data.values()
+        )
+
+        st.metric("Intersections Monitored", total_intersections)
+        st.metric("Roads Monitored", total_roads)
+        st.metric("Vehicles Detected", total_vehicles)
+
+    with col2:
+        st.info("Analysis Agent")
+        st.write("**Status:** Completed")
+
+        congestion_counts = {
+            "Low": 0,
+            "Medium": 0,
+            "High": 0
+        }
+
+        for roads in analysis_results.values():
+            for details in roads.values():
+                congestion_counts[details["congestion"]] += 1
+
+        st.metric("Roads Analyzed", total_roads)
+        st.metric("High Congestion Roads", congestion_counts["High"])
+        st.metric("Medium Congestion Roads", congestion_counts["Medium"])
+
+    with col3:
+        st.info("Signal Control Agent")
+        st.write("**Status:** Completed")
+
+        for intersection, decision in signal_decisions.items():
+            if decision["road"] is not None:
+                st.write(f"**{intersection}**")
+                st.write(f"Green Road: {decision['road']}")
+                st.write(
+                    f"Green Time: {decision['green_time']} seconds"
+                )
+            else:
+                st.write(f"**{intersection}: No traffic**")
+
+    st.divider()
+
+
     # Traffic overview
     st.subheader("Traffic Overview")
 
@@ -167,6 +224,44 @@ else:
 
     st.divider()
 
+    # Individual Intersection Traffic Charts
+    st.subheader("Traffic Monitoring - Intersection Charts")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.write("**Intersection A**")
+
+        df_a = pd.DataFrame.from_dict(
+            traffic_data["Intersection A"],
+            orient="index",
+            columns=["Vehicles"]
+        )
+
+        st.bar_chart(
+            df_a,
+            height=250,
+            use_container_width=True
+        )
+
+    with col2:
+        st.write("**Intersection B**")
+
+        df_b = pd.DataFrame.from_dict(
+            traffic_data["Intersection B"],
+            orient="index",
+            columns=["Vehicles"]
+        )
+
+        st.bar_chart(
+            df_b,
+            height=250,
+            use_container_width=True
+        )
+
+    st.divider()
+
+
     # Congestion analysis
     st.subheader("Congestion Analysis")
 
@@ -187,15 +282,6 @@ else:
         df = pd.DataFrame(analysis_rows)
 
         st.dataframe(df, use_container_width=True, hide_index=True)
-
-    st.divider()
-
-    # Traffic chart
-    st.subheader("Traffic Comparison")
-
-    chart_data = pd.DataFrame(traffic_data).T
-
-    st.bar_chart(chart_data)
 
     st.divider()
 
